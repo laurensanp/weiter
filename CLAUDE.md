@@ -176,12 +176,13 @@ GitHub has no API for it: upload by hand in the repo's Settings, Social preview.
 `"C:\Program Files\GitHub CLI\gh.exe" release create <tag> <jar> -R laurensanp/weiter --title "WEITER <version> (Minecraft 26.3)"
 --latest --notes-file <file>`. Only this mod's jar; Voxy and Vitrail are never attached.
 
-Modrinth (token `MODRINTH_TOKEN` in `.env` of `../siris`, API v2, header `Authorization: <token>`): `viris` (id
-IHYZKsvL, created 2026-11-01 by API, still waiting for review). New version: POST /v2/version multipart (`data` JSON +
+Modrinth (token `MODRINTH_TOKEN` in `.env` of `../siris`, API v2, header `Authorization: <token>`): `weiter` (id
+IHYZKsvL, created 2026-11-01 by API as `viris`, slug, title, icon and gallery texts changed 2026-11-28; still waiting for review). New version: POST /v2/version multipart (`data` JSON +
 `file`; version_type release, game_versions 26.3, loaders fabric, featured; deps: Voxy 0.2.20 version iIrM8ZKQ, Sodium,
 Fabric API required, Vitrail optional), then PATCH /v3/version `client_only`. Gallery: 4 images (retaken 2026-11-02 with DLSS model M; dev world, `gamemode spectator`, `tp @p 0 130 0 -90 10` at time 2000, compare shot without the Voxy and WEITER jars).
 
 Newest first:
+- v1.0.0 (2026-11-28): VIRIS renamed WEITER (mod id `weiter`, provides `viris`), new icon, colours, social preview; repo renamed laurensanp/weiter, no change in the game. Verified in dev (LODs past RD 8). Lunar: all five profiles with a viris jar now have weiter-1.0.0 (backups `mods-backup-2026-11-28-weiter/`). Modrinth B2DN381P.
 - v0.5.1 (2026-11-25): works with Sodium 0.9.3 (issue #6: its `end(TerrainRenderPass)` became `end()`, Voxy's draw hook found no target and crashed the join; `VirisMixinPlugin` adds a placeholder old call in preApply, POP2 in postApply). Vitrail 0.13.0 crashes with Sodium 0.9.3 by itself (its `MixinShaderChunkRenderer`, `begin` lost two parameters); dev `mod/run/mods-off/` holds its jar meanwhile. Released from branch `perf/interop-overhead` (not merged into main yet). Modrinth N40MPoxX.
 - v0.5.0 (2026-11-17): AMD GPUs work (issue #3, ported from PR #4); shader pack LODs drawn straight into the shared images. Modrinth cGe1V1CM.
 - v0.4.1 (2026-11-14): LOD shadows/reflections no longer lag when turning (Complementary, issue #1). Modrinth R2dopcva.
