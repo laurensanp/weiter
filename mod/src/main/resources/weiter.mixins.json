@@ -1,0 +1,41 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.weiter.mixin",
+  "plugin": "com.weiter.WeiterMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "DefaultChunkRendererMixin",
+    "DownloadStreamMixin",
+    "FrontendGpuDeviceAccessor",
+    "GlPersistentMappedBufferMixin",
+    "HiZBufferMixin",
+    "IrisVoxyRenderPipelineDataMixin",
+    "IrisVoxyRenderPipelineMixin",
+    "LevelRendererMixin",
+    "LightMapHelperMixin",
+    "MinecraftMixin",
+    "PreferredGraphicsApiMixin",
+    "RenderDataFactoryMixin",
+    "RenderPipelineFactoryMixin",
+    "RenderSystemMixin",
+    "ShaderLoaderMixin",
+    "SodiumWorldRendererMixin",
+    "SoftwareModelTextureBakeryMixin",
+    "SpriteContentsAccessor",
+    "TextureAtlasAccessor",
+    "VulkanCommandEncoderMixin",
+    "VulkanFeatureSetsMixin",
+    "VulkanGpuTextureAccessor",
+    "VulkanGpuTextureMixin",
+    "vitrail.EngineDefinesMixin",
+    "vitrail.GeometryProgramMixin",
+    "vitrail.PackChainMixin",
+    "vitrail.PackPassMixin",
+    "vitrail.UniformCatalogMixin",
+    "vitrail.VitrailLoggerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

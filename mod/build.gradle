@@ -2,8 +2,8 @@ plugins {
 	id 'net.fabricmc.fabric-loom' version "1.19-SNAPSHOT"
 }
 
-version = "0.5.1+mc26.3"
-group = "com.viris"
+version = "1.0.0+mc26.3"
+group = "com.weiter"
 
 dependencies {
 	minecraft "com.mojang:minecraft:26.3"

@@ -1,26 +1,29 @@
 {
   "schemaVersion": 1,
-  "id": "viris",
+  "id": "weiter",
   "version": "${version}",
-  "name": "VIRIS",
+  "provides": [
+    "viris"
+  ],
+  "name": "WEITER",
   "description": "Voxy LODs on Minecraft's Vulkan renderer, with shader packs through Vitrail. Voxy's own renderer draws through a hidden OpenGL context into images shared with Vulkan; Voxy itself is used unchanged, as installed by the player.",
   "authors": [
     "laurensanp"
   ],
   "contact": {
-    "sources": "https://github.com/laurensanp/viris",
-    "issues": "https://github.com/laurensanp/viris/issues"
+    "sources": "https://github.com/laurensanp/weiter",
+    "issues": "https://github.com/laurensanp/weiter/issues"
   },
   "license": "MIT",
-  "icon": "assets/viris/icon.png",
+  "icon": "assets/weiter/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
-      "com.viris.Viris"
+      "com.weiter.Weiter"
     ]
   },
   "mixins": [
-    "viris.mixins.json"
+    "weiter.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.20.1",

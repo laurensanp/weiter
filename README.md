@@ -1,30 +1,30 @@
 <div align="center">
 
-<img src=".github/assets/viris-icon.svg" width="128" height="128" alt="VIRIS icon">
+<img src=".github/assets/weiter-icon.svg" width="128" height="128" alt="WEITER icon">
 
-# VIRIS
+# WEITER
 
 **Voxy LODs on Minecraft's Vulkan renderer.**
 
-![Vulkan](https://img.shields.io/badge/Vulkan-3D8BFF?logo=vulkan&logoColor=white)
-![OpenGL interop](https://img.shields.io/badge/OpenGL-interop-3D8BFF?logo=opengl&logoColor=white)
-![Voxy](https://img.shields.io/badge/Voxy-LODs-3D8BFF?logoColor=white)
-![Vitrail](https://img.shields.io/badge/Vitrail-Shaders-3D8BFF?logoColor=white)
+![Vulkan](https://img.shields.io/badge/Vulkan-2BD4A4?logo=vulkan&logoColor=white)
+![OpenGL interop](https://img.shields.io/badge/OpenGL-interop-2BD4A4?logo=opengl&logoColor=white)
+![Voxy](https://img.shields.io/badge/Voxy-LODs-2BD4A4?logoColor=white)
+![Vitrail](https://img.shields.io/badge/Vitrail-Shaders-2BD4A4?logoColor=white)
 
 </div>
 
 ---
 
-[Voxy](https://modrinth.com/mod/voxy) only renders through OpenGL and refuses the Vulkan backend. VIRIS runs Voxy's
+[Voxy](https://modrinth.com/mod/voxy) only renders through OpenGL and refuses the Vulkan backend. WEITER runs Voxy's
 own, unchanged renderer on Vulkan: it opens a hidden OpenGL context next to the game's Vulkan device, Voxy draws into
 images both APIs share (GL/Vulkan interop), and the game blends them in before the world's terrain. The picture is
 Voxy's own (textures, lighting, water, fog, SSAO), not an imitation.
 
 Status: **experimental**, personal project, Windows only. Tested on an RTX 4060 Ti (driver 617, Windows 11); AMD
 Radeon (RX 6500 XT) reported working by a contributor since 0.5.0. Bug
-reports welcome in the [issues](https://github.com/laurensanp/viris/issues).
+reports welcome in the [issues](https://github.com/laurensanp/weiter/issues).
 
-The project was called `voxy-vulkan` before 0.3.0.
+WEITER was called **VIRIS** before 1.0.0 and `voxy-vulkan` before 0.3.0.
 
 ## Contents
 
@@ -53,17 +53,17 @@ Mods, all in `.minecraft/mods/` (or the Lunar profile's `mods/`):
 
 | Mod | Where from | Needed for |
 |---|---|---|
-| `viris-<version>+mc26.3.jar` (this mod) | [Modrinth](https://modrinth.com/mod/viris) or [Releases](https://github.com/laurensanp/viris/releases) | Voxy on Vulkan |
+| `weiter-<version>+mc26.3.jar` (this mod) | [Modrinth](https://modrinth.com/mod/weiter) or [Releases](https://github.com/laurensanp/weiter/releases) | Voxy on Vulkan |
 | [Voxy](https://modrinth.com/mod/voxy) 0.2.20-beta | Modrinth | the LODs |
-| [Sodium](https://modrinth.com/mod/sodium) 0.9.x for 26.3 (0.9.3 needs VIRIS 0.5.1+) | Modrinth | the terrain pass hook |
+| [Sodium](https://modrinth.com/mod/sodium) 0.9.x for 26.3 (0.9.3 needs 0.5.1+) | Modrinth | the terrain pass hook |
 | [Fabric API](https://modrinth.com/mod/fabric-api) | Modrinth | Voxy |
 | [Vitrail](https://modrinth.com/mod/vitrail-shaders) for 26.3 (tested: 0.13.0-beta; that version crashes with Sodium 0.9.3, use Sodium 0.9.2 with it) | Modrinth | optional, shader packs on Vulkan |
 
 ## Install (players)
 
 1. Install Fabric Loader for Minecraft 26.3.
-2. Put the mods from the table above into `mods/`. Remove an old `voxy-vulkan-*.jar` (this mod's old name, different
-   mod id, both would load).
+2. Put the mods from the table above into `mods/`. Remove an old `viris-*.jar` or `voxy-vulkan-*.jar` (this mod's old
+   names; the game refuses to start while `viris-*.jar` is still there).
 3. Start the game. It starts on **Vulkan** while **Video Settings → Graphics API** is on its default (since 0.3.5;
    before, you had to set it to Vulkan yourself).
 
@@ -72,17 +72,17 @@ Updating: close the game, replace the jar, start again.
 ## Lunar Client
 
 Works in Lunar Client profiles that run Fabric for 26.3 (put the jars into the profile's `mods` folder while the game
-is closed; Lunar ships its own Sodium, Fabric API and Mod Menu, keep those). Lunar's game log doesn't show VIRIS' info
+is closed; Lunar ships its own Sodium, Fabric API and Mod Menu, keep those). Lunar's game log doesn't show WEITER's info
 lines: to see that it runs, look for the Voxy line on F3 and for LODs past your render distance.
 
 ## Settings
 
-VIRIS has no settings of its own. Voxy's settings work as usual, including switching it off and on in game. One game
+WEITER has no settings of its own. Voxy's settings work as usual, including switching it off and on in game. One game
 setting matters:
 
 | Setting | What it does |
 |---|---|
-| Video Settings → Graphics API | Default or Vulkan: Voxy draws through VIRIS. OpenGL: the game stays on OpenGL, Voxy draws by itself and VIRIS has nothing to do. |
+| Video Settings → Graphics API | Default or Vulkan: Voxy draws through WEITER. OpenGL: the game stays on OpenGL, Voxy draws by itself and WEITER has nothing to do. |
 
 ## Shader packs (Vitrail)
 
@@ -102,7 +102,7 @@ you want those. It is not required, and it runs without this mod too. Use SIRIS 
 the LODs lose their colour when you join a world a second time.
 
 [Voxy Server Side](https://modrinth.com/plugin/voxy-server-side) (LODs sent by the server): it feeds Voxy's own data,
-VIRIS only draws.
+WEITER only draws.
 
 ## Performance
 
@@ -116,7 +116,7 @@ Numbers vary with the scene and with whatever else runs on the PC.
 
 ## Troubleshooting
 
-* **No LODs**: search `logs/latest.log` for `VIRIS`. `could not create an OpenGL 4.6 context` or `can't share memory`
+* **No LODs**: search `logs/latest.log` for `WEITER`. `could not create an OpenGL 4.6 context` or `can't share memory`
   followed by `Voxy stays off` mean the driver lacks the interop: choose OpenGL as the Graphics API and Voxy draws by
   itself. `drawing Voxy failed, LODs stay off for this session` is a bug, please attach the log to an issue.
 * **No LODs with a shader pack only**: the pack has no Voxy support, see [Shader packs](#shader-packs-vitrail).
@@ -124,7 +124,7 @@ Numbers vary with the scene and with whatever else runs on the PC.
 * **Long hangs, or the game stops after a 5 s submit timeout**: video memory is full. Close other games (a second
   Minecraft takes about 4 GB) and lower the render distance.
 * **Back to OpenGL** (e.g. to compare): choose OpenGL as the Graphics API, see [Settings](#settings).
-* **Timing numbers**: start the game with `-Dviris.timing=true`. The log then shows Voxy's CPU and OpenGL time, free
+* **Timing numbers**: start the game with `-Dweiter.timing=true`. The log then shows Voxy's CPU and OpenGL time, free
   video memory and evictions.
 
 ## Build from source (developers)
@@ -142,10 +142,10 @@ Everything that is ours is in this repository. What is not ours is downloaded, n
 Requirements: Windows 10/11, a GPU driver with the interop, **JDK 25** (Gradle needs it in `JAVA_HOME`), git.
 
 ```bat
-git clone https://github.com/laurensanp/viris.git
-cd viris\mod
+git clone https://github.com/laurensanp/weiter.git
+cd weiter\mod
 set JAVA_HOME=C:\path\to\jdk-25
-gradlew build                                             :: build\libs\viris-*.jar
+gradlew build                                             :: build\libs\weiter-*.jar
 ```
 
 ### Test loop
@@ -193,7 +193,7 @@ terrain draws over them by depth
 | `mod/.../GlContext.java` | the hidden OpenGL context |
 | `mod/.../Interop.java` | images and semaphores shared between Vulkan and OpenGL |
 | `mod/.../AtlasReader.java` | rebuilds the block atlas from the sprites' images for Voxy |
-| `mod/.../VirisMixinPlugin.java` | switches off Voxy's OpenGL-only hooks on Vulkan |
+| `mod/.../WeiterMixinPlugin.java` | switches off Voxy's OpenGL-only hooks on Vulkan |
 | `mod/.../pack/` | shader packs: the pack's Voxy patch, Voxy's pack pipeline, uniforms, depth conversion |
 | `mod/.../mixin/` | Vulkan device features, texture export, main pass, graphics API choice, Voxy, Sodium and Vitrail hooks |
 
@@ -207,6 +207,6 @@ terrain draws over them by depth
 
 ## License
 
-This mod: [MIT](LICENSE). Voxy is All-Rights-Reserved: VIRIS contains none of its code, is only built against it and
+This mod: [MIT](LICENSE). Voxy is All-Rights-Reserved: WEITER contains none of its code, is only built against it and
 hooks into the jar you install at runtime. Vitrail (LGPL-3.0), Sodium, Voxy and shader packs are not included; get them
 from their authors.

@@ -1,30 +1,32 @@
-# VIRIS
+# WEITER (formerly VIRIS)
 
-Repository github.com/laurensanp/viris (MIT): a Fabric mod for Minecraft 26.3 that runs Voxy's own renderer on the
+Repository github.com/laurensanp/weiter (MIT): a Fabric mod for Minecraft 26.3 that runs Voxy's own renderer on the
 game's Vulkan renderer through OpenGL interop. Own repo since 2026-11-02 (before: `viris/` in laurensanp/siris; the
-history came along, older paths `voxy-vulkan/`, package `com.siris.viris`). Voxy is All-Rights-Reserved: never pack,
+history came along, older paths `voxy-vulkan/`, package `com.siris.viris`). Called VIRIS until 0.5.1, WEITER since 1.0.0
+(2026-11-28); the local clone is still the folder `viris`. Voxy is All-Rights-Reserved: never pack,
 commit or modify its jar (runtime mixins only). Vitrail (LGPL-3.0) is not ours either.
 
 Works with SIRIS (DLSS SR + FG, github.com/laurensanp/siris, local clone `../siris`), not required. Same repo layout and README sections as SIRIS, keep them that way. Docs mention it
-only as "works with"; no dependency in either direction. The one link in code: SIRIS checks `isModLoaded("viris")` and
+only as "works with"; no dependency in either direction. The one link in code: SIRIS checks `isModLoaded("weiter") || isModLoaded("viris")` and
 then keeps Vitrail's reload on join (SIRIS 1.1.4+).
 
 The game's default "Graphics API" tries OpenGL first; since 0.3.5 `PreferredGraphicsApiMixin` tries Vulkan first then
-(Windows, Voxy loaded), so VIRIS doesn't need SIRIS for that. An explicit `preferredGraphicsBackend:"opengl"` stays:
-Voxy draws by itself and VIRIS does nothing (tested 2026-11-02, also with SIRIS, which forces Vulkan either way).
+(Windows, Voxy loaded), so WEITER doesn't need SIRIS for that. An explicit `preferredGraphicsBackend:"opengl"` stays:
+Voxy draws by itself and WEITER does nothing (tested 2026-11-02, also with SIRIS, which forces Vulkan either way).
 
 | Path | What |
 |---|---|
-| `mod/` | the Fabric mod (Java), same layout as SIRIS; `src/main/java/com/viris/`: `VoxyFrame` (the frame), `GlContext`, `Interop`, `AtlasReader`, `pack/` (shader packs), `mixin/` |
+| `mod/` | the Fabric mod (Java), same layout as SIRIS; `src/main/java/com/weiter/`: `VoxyFrame` (the frame), `GlContext`, `Interop`, `AtlasReader`, `pack/` (shader packs), `mixin/` |
 | `libs/` (ignored) | compile-only jars: Voxy 0.2.20-beta, Sodium 0.9.3, Vitrail 0.13.0-beta (Modrinth) |
 | `mod/run/` (ignored) | test game dir: Sodium, Fabric API, Voxy, optional Vitrail in `mods/`, `options.txt`, `saves/vulkan-test` |
 
-Social preview: `.github/assets/social-preview.png`, 1280x640, SIRIS' design in VIRIS' colours (Bahnschrift, same positions).
+Social preview: `.github/assets/social-preview.png`, 1280x640: WEITER in Georgia Bold, stepped terrain fine left of a dashed
+render-distance line, coarse LODs right of it, sun top right. Icon `.github/assets/weiter-icon.svg/png` = the same scene.
 GitHub has no API for it: upload by hand in the repo's Settings, Social preview.
 
 ## Build & test
 
-- Gradle needs **JDK 25**: `JAVA_HOME=~/.jdks/jdk-25.0.4.1+1`, use `--no-daemon`. `cd mod && gradlew build` -> `mod/build/libs/viris-*.jar`.
+- Gradle needs **JDK 25**: `JAVA_HOME=~/.jdks/jdk-25.0.4.1+1`, use `--no-daemon`. `cd mod && gradlew build` -> `mod/build/libs/weiter-*.jar`.
 - `cd mod && gradlew runClient --no-daemon --args="--quickPlaySingleplayer vulkan-test"`. SIRIS' DevTest options don't exist here.
   For a screenshot use a temporary (never committed) `@Inject(method = "tick")` in `MinecraftMixin`: send commands with
   `mc.player.connection.sendCommand`, `Screenshot.grab(mc.gameDirectory, name, mc.gameRenderer.mainRenderTarget(), 1, ...)`
@@ -33,14 +35,16 @@ GitHub has no API for it: upload by hand in the repo's Settings, Social preview.
 
 ## Notes
 
-- VIRIS (2026-11-01, user's wish: voxy-vulkan renamed for 0.3.0, blue theme): mod id `viris`, package
-  `com.viris` (main class `Viris`), `viris.mixins.json`, `assets/viris/icon.png`, `.github/assets/viris-icon.*`
-  (frame stack as in SIRIS' icon, in blue: ground `#0F1522`, `#4F5B6E`, `#7CC4FF`, `#3D8BFF`, 2x2 voxel grid instead of the plus),
-  log prefix `VIRIS:`, dev property `-Dviris.timing`, jar `viris-<version>`, Modrinth `viris` (own project). Lunar:
-  remove `voxy-vulkan-*.jar` (other mod id, else both load). Theme colour for VIRIS: `#3D8BFF`.
-- VIRIS in Lunar: see "Current Lunar install". Lunar's game log shows none of VIRIS' INFO lines (only `Enabling
-  optional FeatureSet [VIRIS OpenGL interop]`); check with F3 (voxy line) and F2 screenshots. Voxy Server Side (`lss`
-  0.19.0) works with VIRIS: it feeds Voxy's own ingest (`VoxyCompat` raw ingest bridge), VIRIS only draws; dev test via
+- WEITER (2026-11-28, user's wish: VIRIS looked too much like SIRIS; name picked from proposals, "Weite"/"weiter" = further,
+  far view): mod id `weiter` with `provides: ["viris"]` (old SIRIS checks keep working; an old `viris-*.jar` next to it
+  makes Fabric refuse to start, so players remove it), package `com.weiter` (main class `Weiter`), `weiter.mixins.json`,
+  `assets/weiter/icon.png`, `.github/assets/weiter-icon.*`, log prefix `WEITER:`, dev properties `-Dweiter.*`, jar
+  `weiter-<version>`, Modrinth slug `weiter` (same project as before). Theme: ground `#0B1A17`, far LODs `#1A6B5A`, accent
+  `#2BD4A4` (badges), sun/text `#E8FFF6`, muted `#8FB8AC`; serif type (Georgia Bold on the preview). Before: VIRIS
+  (0.3.0-0.5.1, blue `#3D8BFF`, SIRIS' frame-stack icon), before that voxy-vulkan.
+- WEITER in Lunar: see "Current Lunar install". Lunar's game log shows none of WEITER' INFO lines (only `Enabling
+  optional FeatureSet [WEITER OpenGL interop]`); check with F3 (voxy line) and F2 screenshots. Voxy Server Side (`lss`
+  0.19.0) works with WEITER: it feeds Voxy's own ingest (`VoxyCompat` raw ingest bridge), WEITER only draws; dev test via
   LAN (`publish` in -PtestCommands; singleplayer alone waits for LAN). Used by the user on survival.glaaaspenis.de.
 - voxy-vulkan 0.2.0 (2026-11-01, user asked for a 1:1 port; the own LodRenderer of 0.1.x is gone): Voxy's own
   GL renderer runs unchanged on a hidden SDL OpenGL 4.6 context (`GlContext`, made current at
@@ -66,13 +70,13 @@ GitHub has no API for it: upload by hand in the repo's Settings, Social preview.
   before dev tests. SIRIS side note: closing Lunar's window once wrote a watchdog crash report
   (`DlssNative.destroyPresenter` hung on shutdown). Tried and dropped: timeline
   semaphores (NVIDIA 617 passed only GL's first signal to Vulkan), GL fence + CPU wait before submit (hung with
-  DLSS), reading back a shared texture on the GL side (glGetTextureImage, hung). `-Dviris.timing=true` logs
+  DLSS), reading back a shared texture on the GL side (glGetTextureImage, hung). `-Dweiter.timing=true` logs
   Voxy CPU/GL time, free VRAM and evictions. Without Voxy support in the pack the LODs are skipped while it is on.
   Shader packs (2026-11-01, milestone 1): packs with Voxy support (`shaders/<world>/voxy.json` + `voxy_opaque.glsl`/
   `voxy_translucent.glsl`: Complementary, BSL, Photon, Solas, MakeUp...) draw the LODs with their own code, as under
   Iris. `pack/PackPatch` reads the patch with Vitrail's IncludeExpander (place from `DimensionSet.place`,
   `minecraft:overworld` -> `world0`), `pack/PackPipeline` builds Voxy's `IrisVoxyRenderPipelineData` without Iris
-  (Unsafe; `VirisMixinPlugin` strips its Iris-only builder methods at load or the verifier fails), std140 uniform
+  (Unsafe; `WeiterMixinPlugin` strips its Iris-only builder methods at load or the verifier fails), std140 uniform
   block filled from Vitrail's `PackValues.catalog()`, `RenderPipelineFactoryMixin` makes Voxy build its
   `IrisVoxyRenderPipeline`, block ids from Vitrail's `BlockStateIds.table`. Vitrail side (`mixin/vitrail/`): `VOXY 3`
   define, vx* uniforms in the engine catalog (`VoxyPackUniforms`, projection un-reversed like Voxy), vxDepthTex samplers
@@ -138,7 +142,7 @@ GitHub has no API for it: upload by hand in the repo's Settings, Social preview.
   Grey LODs on every join after the first (user's server, "first join fine, second corrupted, shader reload fixes
   it"): SIRIS' `VitrailJoinReloadMixin` skipped Vitrail's pack reload on rejoin and the pack then drew the LODs without
   colour. SIRIS 1.1.4 keeps the reload when `viris` is loaded. Reproduced and verified with `-PtestRejoin=300`. A
-  delayed VIRIS pipeline rebuild after join did not help (dropped). Sky light from Voxy Server Side is not the cause.
+  delayed WEITER pipeline rebuild after join did not help (dropped). Sky light from Voxy Server Side is not the cause.
   Voxy is All-Rights-Reserved: never pack or modify its jar (runtime mixins only).
 - Photon 1.4 (2026-11-09, 0.3.7, user's Lunar profile `just-optimized`): `PackPassMixin` bound a null vxDepthTex view in
   Photon's prepare passes (before Voxy's first frame), Vitrail threw `textureView and sampler must both or neither be null`
@@ -148,20 +152,20 @@ GitHub has no API for it: upload by hand in the repo's Settings, Social preview.
   `BLOOM_UPSAMPLING_FILTER=bicubic_filter` in the pack's .txt avoids it. Verified in dev (pack + LODs drawn, no errors) and by the user in Lunar on a server.
   Same day, LODs were dark outlines only (user's Lunar shot, reproduced in dev with Photon TAA on, RD 6, y 150): Vitrail's
   scene seed (`PackChain.paintSeed` -> `SceneSeed`) copies the game's picture into the pack's first draw buffer wherever no
-  block was drawn, after VIRIS' LOD copy; for Photon that buffer is colortex1 = the LOD gbuffer, so the lighting pass saw
+  block was drawn, after WEITER' LOD copy; for Photon that buffer is colortex1 = the LOD gbuffer, so the lighting pass saw
   albedo 0 (fog over bare depth). Now `PackChainMixin` copies the LODs again after `paintSeed`. Also LOD targets are
   RGBA32F (GL patch targets, shared targets, inputs): Photon packs 2x8 bits into RGBA16 unorm, RGBA16F cut them.
-  `-Dviris.glDebug=true` logs GL errors with the Java stack. LOD water was missing: Photon's voxy_translucent discards
+  `-Dweiter.glDebug=true` logs GL errors with the Java stack. LOD water was missing: Photon's voxy_translucent discards
   where `texelFetch(depthtex1, gl_FragCoord)` < 1, and the patch's depthtex/shadowtex stand-in was 1x1 (0 outside it).
   Now screen sized, far = 1. Photon water verified in dev against a no-Voxy RD 24 shot; Complementary unchanged.
 - AMD path (2026-11-17, 0.5.0, issue #3, from lammy12k's PR #4, not merged: broken README, buffer leak, applied to every GPU):
-  `GlContext.amd()` (GL_VENDOR ATI/AMD, `-Dviris.amdPath=true|false` forces it). Then Voxy draws into GL-only colour/depth
+  `GlContext.amd()` (GL_VENDOR ATI/AMD, `-Dweiter.amdPath=true|false` forces it). Then Voxy draws into GL-only colour/depth
   and they are copied into shared RGBA8 + R32F (`DepthConvert.copy`; AMD crashed on a shared D32 image), no shared
   semaphores (they timed out) but a CPU fence wait per frame, HiZ in DEPTH_COMPONENT32F, DownloadStream's read buffer in host
   memory with glGetNamedBufferSubData. Interop import for all GPUs: optimal tiling set, glFinish before CloseHandle.
   Verified on NVIDIA with the forced path, with and without Complementary (same picture). Not tested on AMD by us.
-- Lunar drops Vitrail's log lines; since 2026-11-09 VIRIS copies them to `logs/vitrail.log` in Lunar's profile
-  (`LunarVitrailLog`, wraps `Vitrail.logger()`; `-Dviris.vitrailLog=true` in dev). Mobs and the hand glowing with
+- Lunar drops Vitrail's log lines; since 2026-11-09 WEITER copies them to `logs/vitrail.log` in Lunar's profile
+  (`LunarVitrailLog`, wraps `Vitrail.logger()`; `-Dweiter.vitrailLog=true` in dev). Mobs and the hand glowing with
   Photon in Lunar (2026-11-09) were Lunar's Fullbright mod: it gives entities full block light, Photon reads that as
   fire (`light_levels.x > 0.99` -> emissive). Not ours; Fullbright off fixes it (user confirmed). Diagnose such cases
   with a pack copy that tints entities by `light_levels`; `-Dmixin.debug.export=true` can be set per Lunar profile in
@@ -169,13 +173,13 @@ GitHub has no API for it: upload by hand in the repo's Settings, Social preview.
 
 ## Releases
 
-`"C:\Program Files\GitHub CLI\gh.exe" release create <tag> <jar> -R laurensanp/viris --title "VIRIS <version> (Minecraft 26.3)"
+`"C:\Program Files\GitHub CLI\gh.exe" release create <tag> <jar> -R laurensanp/weiter --title "WEITER <version> (Minecraft 26.3)"
 --latest --notes-file <file>`. Only this mod's jar; Voxy and Vitrail are never attached.
 
 Modrinth (token `MODRINTH_TOKEN` in `.env` of `../siris`, API v2, header `Authorization: <token>`): `viris` (id
 IHYZKsvL, created 2026-11-01 by API, still waiting for review). New version: POST /v2/version multipart (`data` JSON +
 `file`; version_type release, game_versions 26.3, loaders fabric, featured; deps: Voxy 0.2.20 version iIrM8ZKQ, Sodium,
-Fabric API required, Vitrail optional), then PATCH /v3/version `client_only`. Gallery: 4 images (retaken 2026-11-02 with DLSS model M; dev world, `gamemode spectator`, `tp @p 0 130 0 -90 10` at time 2000, compare shot without the Voxy and VIRIS jars).
+Fabric API required, Vitrail optional), then PATCH /v3/version `client_only`. Gallery: 4 images (retaken 2026-11-02 with DLSS model M; dev world, `gamemode spectator`, `tp @p 0 130 0 -90 10` at time 2000, compare shot without the Voxy and WEITER jars).
 
 Newest first:
 - v0.5.1 (2026-11-25): works with Sodium 0.9.3 (issue #6: its `end(TerrainRenderPass)` became `end()`, Voxy's draw hook found no target and crashed the join; `VirisMixinPlugin` adds a placeholder old call in preApply, POP2 in postApply). Vitrail 0.13.0 crashes with Sodium 0.9.3 by itself (its `MixinShaderChunkRenderer`, `begin` lost two parameters); dev `mod/run/mods-off/` holds its jar meanwhile. Released from branch `perf/interop-overhead` (not merged into main yet). Modrinth N40MPoxX.

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64" role="img" aria-label="WEITER">
+  <defs><clipPath id="r"><rect width="64" height="64" rx="14"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="64" height="64" fill="#0B1A17"/>
+    <circle cx="44" cy="20" r="6" fill="#E8FFF6"/>
+    <path d="M0 44h16v-12h16v-8h16v20h16V64H0Z" fill="#1A6B5A"/>
+    <path d="M0 64V46h6v-2h4v-3h4v2h4v-4h4v3h4v5h4v2h4v-1h4v3h4v1h4v2h18V64Z" fill="#2BD4A4"/>
+  </g>
+</svg>
