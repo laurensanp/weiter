@@ -11,7 +11,7 @@ only as "works with"; no dependency in either direction. The one link in code: S
 then keeps Vitrail's reload on join (SIRIS 1.1.4+).
 
 The game's default "Graphics API" tries OpenGL first; since 0.3.5 `PreferredGraphicsApiMixin` tries Vulkan first then
-(Windows, Voxy loaded), so WEITER doesn't need SIRIS for that. An explicit `preferredGraphicsBackend:"opengl"` stays:
+(Windows or Linux, Voxy loaded), so WEITER doesn't need SIRIS for that. An explicit `preferredGraphicsBackend:"opengl"` stays:
 Voxy draws by itself and WEITER does nothing (tested 2026-11-02, also with SIRIS, which forces Vulkan either way).
 
 | Path | What |
@@ -26,7 +26,6 @@ GitHub has no API for it: upload by hand in the repo's Settings, Social preview.
 
 ## Build & test
 
-- Linux interop (2026-12-02, branch `feat/linux-interop`): `InteropImpl` with `InteropWin32` / `InteropLinux` (opaque fds, `VK_KHR_external_*_fd`, `GL_EXT_*_fd`), picked by `os.name` in `Interop`. After a successful `glImport*FdEXT` GL owns the fd: never close it then. Tested working on NVIDIA + Wayland (Prism); AMD and X11 untested.
 - Gradle needs **JDK 25**: `JAVA_HOME=~/.jdks/jdk-25.0.4.1+1`, use `--no-daemon`. `cd mod && gradlew build` -> `mod/build/libs/weiter-*.jar`.
 - `cd mod && gradlew runClient --no-daemon --args="--quickPlaySingleplayer vulkan-test"`. SIRIS' DevTest options don't exist here.
   For a screenshot use a temporary (never committed) `@Inject(method = "tick")` in `MinecraftMixin`: send commands with
@@ -36,6 +35,10 @@ GitHub has no API for it: upload by hand in the repo's Settings, Social preview.
 
 ## Notes
 
+- Linux interop (2026-12-02, 1.1.0, PR #9 by v3rm1n0, merged): `InteropImpl` with `InteropWin32` / `InteropLinux` (opaque fds,
+  `VK_KHR_external_*_fd`, `GL_EXT_*_fd`), picked by `os.name` in `Interop`. After a successful `glImport*FdEXT` GL owns the fd: never
+  close it then. Tested by the contributor on NVIDIA + Wayland (Prism); AMD and X11 untested. Windows checked by us (dev, RD 8, no
+  pack: same picture as before). `gradlew build` now needs JUnit (tests); `gradlew assemble` builds the jar without it.
 - WEITER (2026-11-28, user's wish: VIRIS looked too much like SIRIS; name picked from proposals, "Weite"/"weiter" = further,
   far view): mod id `weiter` with `provides: ["viris"]` (old SIRIS checks keep working; an old `viris-*.jar` next to it
   makes Fabric refuse to start, so players remove it), package `com.weiter` (main class `Weiter`), `weiter.mixins.json`,
