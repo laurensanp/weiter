@@ -21,8 +21,8 @@ images both APIs share (GL/Vulkan interop), and the game blends them in before t
 Voxy's own (textures, lighting, water, fog, SSAO), not an imitation.
 
 Status: **experimental**, personal project. Tested on an RTX 4060 Ti (driver 617, Windows 11); AMD
-Radeon (RX 6500 XT) reported working by a contributor since 0.5.0. Linux (X11 and Wayland) is implemented with file
-descriptor interop but **not yet tested on real hardware**. Bug
+Radeon (RX 6500 XT) reported working by a contributor since 0.5.0. Linux uses file descriptor interop; tested on NVIDIA
+under Wayland, AMD and X11 not tested yet. Bug
 reports welcome in the [issues](https://github.com/laurensanp/weiter/issues).
 
 WEITER was called **VIRIS** before 1.0.0 and `voxy-vulkan` before 0.3.0.
@@ -46,7 +46,7 @@ WEITER was called **VIRIS** before 1.0.0 and `voxy-vulkan` before 0.3.0.
 
 | | |
 |---|---|
-| OS | Windows 10 / 11, 64-bit; Linux, 64-bit (untested) |
+| OS | Windows 10 / 11, 64-bit; Linux, 64-bit (X11 or Wayland) |
 | GPU | A driver with OpenGL/Vulkan interop (Windows: `GL_EXT_memory_object_win32`, `GL_EXT_semaphore_win32`; Linux: `GL_EXT_memory_object_fd`, `GL_EXT_semaphore_fd` with `VK_KHR_external_memory_fd`, `VK_KHR_external_semaphore_fd`; NVIDIA and AMD have them) |
 | Game | Minecraft **26.3** with Fabric Loader **0.20.1+** |
 
@@ -204,7 +204,7 @@ terrain draws over them by depth
   aren't supported, packs without Voxy support show no LODs.
 * Known Shader packs: Complementary show visual glitches. See issues.
 * Thin dark lines can show over LOD water. They also show when the game runs on OpenGL, so the interop isn't the cause.
-* Linux support is untested on real GPUs; macOS has no Vulkan interop and isn't supported.
+* Linux is only tested on NVIDIA under Wayland; macOS has no Vulkan interop and isn't supported.
 
 ## License
 

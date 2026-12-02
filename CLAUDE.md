@@ -26,7 +26,7 @@ GitHub has no API for it: upload by hand in the repo's Settings, Social preview.
 
 ## Build & test
 
-- Linux interop (2026-12-02, branch `feat/linux-interop`): `InteropImpl` with `InteropWin32` / `InteropLinux` (opaque fds, `VK_KHR_external_*_fd`, `GL_EXT_*_fd`), picked by `os.name` in `Interop`. After a successful `glImport*FdEXT` GL owns the fd: never close it then. Written without a Linux GPU run: untested at runtime.
+- Linux interop (2026-12-02, branch `feat/linux-interop`): `InteropImpl` with `InteropWin32` / `InteropLinux` (opaque fds, `VK_KHR_external_*_fd`, `GL_EXT_*_fd`), picked by `os.name` in `Interop`. After a successful `glImport*FdEXT` GL owns the fd: never close it then. Tested working on NVIDIA + Wayland (Prism); AMD and X11 untested.
 - Gradle needs **JDK 25**: `JAVA_HOME=~/.jdks/jdk-25.0.4.1+1`, use `--no-daemon`. `cd mod && gradlew build` -> `mod/build/libs/weiter-*.jar`.
 - `cd mod && gradlew runClient --no-daemon --args="--quickPlaySingleplayer vulkan-test"`. SIRIS' DevTest options don't exist here.
   For a screenshot use a temporary (never committed) `@Inject(method = "tick")` in `MinecraftMixin`: send commands with
