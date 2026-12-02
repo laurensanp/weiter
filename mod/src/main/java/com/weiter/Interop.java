@@ -6,8 +6,10 @@ import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
+import java.util.Set;
 import org.lwjgl.opengl.EXTMemoryObject;
 import org.lwjgl.opengl.GL45C;
+import org.lwjgl.opengl.GLCapabilities;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.util.vma.VmaAllocationCreateInfo;
 import org.lwjgl.vulkan.VkImageCreateInfo;
@@ -20,7 +22,7 @@ import org.lwjgl.vulkan.VkImageCreateInfo;
  */
 public final class Interop {
 
-    private static final InteropImpl IMPL = isWindows() ? new InteropWin32() : null;
+    private static final InteropImpl IMPL = isWindows() ? new InteropWin32() : isLinux() ? new InteropLinux() : null;
 
     /** Set by the impl while a shared texture is created: its image gets exportable memory. */
     static boolean exportNext;
@@ -33,6 +35,10 @@ public final class Interop {
         return os.contains("win");
     }
 
+    private static boolean isLinux() {
+        return System.getProperty("os.name").toLowerCase().contains("linux");
+    }
+
     /** The game's Vulkan device, or null on another backend. */
     public static VulkanDevice device() {
         return RenderSystem.tryGetDevice() instanceof FrontendGpuDeviceAccessor frontend
@@ -42,6 +48,16 @@ public final class Interop {
     /** The device was created with the platform's external memory and semaphore extensions. */
     public static boolean supported() {
         return IMPL != null && IMPL.supported(device());
+    }
+
+    /** The OpenGL driver can import this platform's Vulkan memory and semaphores. */
+    public static boolean glSupported(GLCapabilities caps) {
+        return IMPL != null && IMPL.glSupported(caps);
+    }
+
+    /** Vulkan device extensions to request, empty on a platform without interop. */
+    public static Set<String> deviceExtensions() {
+        return IMPL == null ? Set.of() : IMPL.deviceExtensions();
     }
 
     public static boolean exportingNext() {

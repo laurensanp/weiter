@@ -2,6 +2,8 @@ package com.weiter;
 
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
+import java.util.Set;
+import org.lwjgl.opengl.GLCapabilities;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.util.vma.VmaAllocationCreateInfo;
 import org.lwjgl.vulkan.VkImageCreateInfo;
@@ -10,6 +12,12 @@ import org.lwjgl.vulkan.VkImageCreateInfo;
 public interface InteropImpl {
 
     boolean supported(VulkanDevice device);
+
+    /** The OpenGL driver exposes the memory object and semaphore import extensions for this platform's handle type. */
+    boolean glSupported(GLCapabilities caps);
+
+    /** Vulkan device extensions the game's VkDevice must be created with. */
+    Set<String> deviceExtensions();
 
     void prepareExport(long vma, VkImageCreateInfo image, VmaAllocationCreateInfo allocation, MemoryStack stack);
 

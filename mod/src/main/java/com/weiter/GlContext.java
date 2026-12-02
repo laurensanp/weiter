@@ -53,8 +53,7 @@ public final class GlContext {
         }
         SDLVideo.SDL_GL_MakeCurrent(window, context);
         GLCapabilities caps = GL.createCapabilities();
-        if (!caps.GL_EXT_memory_object || !caps.GL_EXT_memory_object_win32 || !caps.GL_EXT_semaphore
-            || !caps.GL_EXT_semaphore_win32) {
+        if (!Interop.glSupported(caps)) {
             Weiter.LOGGER.error("WEITER: the OpenGL driver can't share memory with Vulkan, Voxy stays off");
             destroy();
             return false;

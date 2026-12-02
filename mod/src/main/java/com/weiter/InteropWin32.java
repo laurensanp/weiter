@@ -8,12 +8,14 @@ import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
 import java.nio.IntBuffer;
 import java.nio.LongBuffer;
+import java.util.Set;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.opengl.EXTMemoryObject;
 import org.lwjgl.opengl.EXTMemoryObjectWin32;
 import org.lwjgl.opengl.EXTSemaphore;
 import org.lwjgl.opengl.EXTSemaphoreWin32;
 import org.lwjgl.opengl.GL45C;
+import org.lwjgl.opengl.GLCapabilities;
 import org.lwjgl.system.JNI;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.windows.Kernel32;
@@ -47,6 +49,18 @@ final class InteropWin32 implements InteropImpl {
     public boolean supported(VulkanDevice device) {
         return device != null && device.vkDevice().getCapabilities().VK_KHR_external_memory_win32
             && device.vkDevice().getCapabilities().VK_KHR_external_semaphore_win32;
+    }
+
+    @Override
+    public boolean glSupported(GLCapabilities caps) {
+        return caps.GL_EXT_memory_object && caps.GL_EXT_memory_object_win32 && caps.GL_EXT_semaphore
+            && caps.GL_EXT_semaphore_win32;
+    }
+
+    @Override
+    public Set<String> deviceExtensions() {
+        return Set.of(KHRExternalMemoryWin32.VK_KHR_EXTERNAL_MEMORY_WIN32_EXTENSION_NAME,
+            KHRExternalSemaphoreWin32.VK_KHR_EXTERNAL_SEMAPHORE_WIN32_EXTENSION_NAME);
     }
 
     @Override
