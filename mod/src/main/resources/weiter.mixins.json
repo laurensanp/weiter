@@ -24,6 +24,7 @@
     "SoftwareModelTextureBakeryMixin",
     "SpriteContentsAccessor",
     "TextureAtlasAccessor",
+    "VoxyClientMixin",
     "VulkanCommandEncoderMixin",
     "VulkanFeatureSetsMixin",
     "VulkanGpuTextureAccessor",
