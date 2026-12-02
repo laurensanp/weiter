@@ -20,8 +20,9 @@ own, unchanged renderer on Vulkan: it opens a hidden OpenGL context next to the 
 images both APIs share (GL/Vulkan interop), and the game blends them in before the world's terrain. The picture is
 Voxy's own (textures, lighting, water, fog, SSAO), not an imitation.
 
-Status: **experimental**, personal project, Windows only. Tested on an RTX 4060 Ti (driver 617, Windows 11); AMD
-Radeon (RX 6500 XT) reported working by a contributor since 0.5.0. Bug
+Status: **experimental**, personal project. Tested on an RTX 4060 Ti (driver 617, Windows 11); AMD
+Radeon (RX 6500 XT) reported working by a contributor since 0.5.0. Linux uses file descriptor interop; tested on NVIDIA
+under Wayland, AMD and X11 not tested yet. Bug
 reports welcome in the [issues](https://github.com/laurensanp/weiter/issues).
 
 WEITER was called **VIRIS** before 1.0.0 and `voxy-vulkan` before 0.3.0.
@@ -45,8 +46,8 @@ WEITER was called **VIRIS** before 1.0.0 and `voxy-vulkan` before 0.3.0.
 
 | | |
 |---|---|
-| OS | Windows 10 / 11, 64-bit |
-| GPU | A driver with OpenGL/Vulkan interop (`GL_EXT_memory_object_win32`, `GL_EXT_semaphore_win32`; NVIDIA and AMD have it) |
+| OS | Windows 10 / 11, 64-bit; Linux, 64-bit (X11 or Wayland) |
+| GPU | A driver with OpenGL/Vulkan interop (Windows: `GL_EXT_memory_object_win32`, `GL_EXT_semaphore_win32`; Linux: `GL_EXT_memory_object_fd`, `GL_EXT_semaphore_fd` with `VK_KHR_external_memory_fd`, `VK_KHR_external_semaphore_fd`; NVIDIA and AMD have them) |
 | Game | Minecraft **26.3** with Fabric Loader **0.20.1+** |
 
 Mods, all in `.minecraft/mods/` (or the Lunar profile's `mods/`):
@@ -139,7 +140,7 @@ Everything that is ours is in this repository. What is not ours is downloaded, n
 | Sodium, Fabric API, Voxy, Vitrail jars (test runs) | `mod/run/mods/` | Modrinth |
 | Shader packs (test runs) | `mod/run/shaderpacks/` | Modrinth (Solas, Complementary, ...) |
 
-Requirements: Windows 10/11, a GPU driver with the interop, **JDK 25** (Gradle needs it in `JAVA_HOME`), git.
+Requirements: Windows 10/11 or Linux, a GPU driver with the interop, **JDK 25** (Gradle needs it in `JAVA_HOME`), git.
 
 ```bat
 git clone https://github.com/laurensanp/weiter.git
@@ -184,7 +185,7 @@ terrain draws over them by depth
   Vulkan by mixins at runtime; on OpenGL they stay as they are.
 * Three sets of shared images are used in turn, each with its own pair of semaphores.
 * The images come from a Vulkan memory pool with exportable memory and are imported with
-  `GL_EXT_memory_object_win32`.
+  `GL_EXT_memory_object_win32` (Windows) or `GL_EXT_memory_object_fd` (Linux).
 * The block atlas and the lightmap are read on the Vulkan side and handed to OpenGL.
 
 | Path | What |
@@ -203,7 +204,7 @@ terrain draws over them by depth
   aren't supported, packs without Voxy support show no LODs.
 * Known Shader packs: Complementary show visual glitches. See issues.
 * Thin dark lines can show over LOD water. They also show when the game runs on OpenGL, so the interop isn't the cause.
-* Only Windows.
+* Linux is only tested on NVIDIA under Wayland; macOS has no Vulkan interop and isn't supported.
 
 ## License
 
