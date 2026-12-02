@@ -192,6 +192,7 @@ IHYZKsvL, created 2026-11-01 by API as `viris`, slug, title, icon and gallery te
 Fabric API required, Vitrail optional), then PATCH /v3/version `client_only`. Gallery: 4 images (retaken 2026-11-02 with DLSS model M; dev world, `gamemode spectator`, `tp @p 0 130 0 -90 10` at time 2000, compare shot without the Voxy and WEITER jars).
 
 Newest first:
+- v1.1.1 (2026-12-02): interop extensions requested with Sulkan installed, no crash without interop (issue #10). Modrinth OGjL3C46.
 - v1.1.0 (2026-12-02): Linux support (PR #9 by v3rm1n0); Windows run checked in dev before the merge. Modrinth olBY55R8.
 - v1.0.0 (2026-11-28): VIRIS renamed WEITER (mod id `weiter`, provides `viris`), new icon, colours, social preview; repo renamed laurensanp/weiter, no change in the game. Verified in dev (LODs past RD 8). Lunar: all five profiles with a viris jar now have weiter-1.0.0 (backups `mods-backup-2026-11-28-weiter/`). Modrinth B2DN381P.
 - v0.5.1 (2026-11-25): works with Sodium 0.9.3 (issue #6: its `end(TerrainRenderPass)` became `end()`, Voxy's draw hook found no target and crashed the join; `VirisMixinPlugin` adds a placeholder old call in preApply, POP2 in postApply). Vitrail 0.13.0 crashes with Sodium 0.9.3 by itself (its `MixinShaderChunkRenderer`, `begin` lost two parameters); dev `mod/run/mods-off/` holds its jar meanwhile. Released from branch `perf/interop-overhead` (merged into main with PR #7). Modrinth N40MPoxX.
