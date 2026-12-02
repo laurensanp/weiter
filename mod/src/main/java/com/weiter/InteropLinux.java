@@ -7,10 +7,13 @@ import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
 import java.nio.IntBuffer;
+import java.nio.LongBuffer;
 import java.util.Set;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.opengl.EXTMemoryObject;
 import org.lwjgl.opengl.EXTMemoryObjectFD;
+import org.lwjgl.opengl.EXTSemaphore;
+import org.lwjgl.opengl.EXTSemaphoreFD;
 import org.lwjgl.opengl.GL45C;
 import org.lwjgl.opengl.GLCapabilities;
 import org.lwjgl.system.MemoryStack;
@@ -22,10 +25,14 @@ import org.lwjgl.util.vma.VmaPoolCreateInfo;
 import org.lwjgl.vulkan.KHRExternalMemoryFd;
 import org.lwjgl.vulkan.KHRExternalSemaphoreFd;
 import org.lwjgl.vulkan.VK11;
+import org.lwjgl.vulkan.VkDevice;
 import org.lwjgl.vulkan.VkExportMemoryAllocateInfo;
+import org.lwjgl.vulkan.VkExportSemaphoreCreateInfo;
 import org.lwjgl.vulkan.VkExternalMemoryImageCreateInfo;
 import org.lwjgl.vulkan.VkImageCreateInfo;
 import org.lwjgl.vulkan.VkMemoryGetFdInfoKHR;
+import org.lwjgl.vulkan.VkSemaphoreCreateInfo;
+import org.lwjgl.vulkan.VkSemaphoreGetFdInfoKHR;
 
 /** {@link InteropImpl} over opaque file descriptors (EXT_memory_object_fd / EXT_semaphore_fd). */
 final class InteropLinux implements InteropImpl {
@@ -132,7 +139,28 @@ final class InteropLinux implements InteropImpl {
 
     @Override
     public long[] createSemaphore() {
-        throw new UnsupportedOperationException("semaphores over fds are not implemented yet");
+        VkDevice device = Interop.device().vkDevice();
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            VkExportSemaphoreCreateInfo export = VkExportSemaphoreCreateInfo.calloc(stack).sType$Default()
+                .handleTypes(VK11.VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_OPAQUE_FD_BIT);
+            VkSemaphoreCreateInfo info = VkSemaphoreCreateInfo.calloc(stack).sType$Default().pNext(export.address());
+            LongBuffer semaphore = stack.mallocLong(1);
+            check(VK11.vkCreateSemaphore(device, info, null, semaphore), "semaphore");
+            VkSemaphoreGetFdInfoKHR fdInfo = VkSemaphoreGetFdInfoKHR.calloc(stack).sType$Default()
+                .semaphore(semaphore.get(0)).handleType(VK11.VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_OPAQUE_FD_BIT);
+            IntBuffer fd = stack.mallocInt(1);
+            check(KHRExternalSemaphoreFd.vkGetSemaphoreFdKHR(device, fdInfo, fd), "semaphore fd");
+            int glSemaphore;
+            try {
+                glSemaphore = EXTSemaphore.glGenSemaphoresEXT();
+                EXTSemaphoreFD.glImportSemaphoreFdEXT(glSemaphore, EXTSemaphoreFD.GL_HANDLE_TYPE_OPAQUE_FD_EXT, fd.get(0));
+            } catch (Throwable t) {
+                closeHandle(fd.get(0));
+                throw t;
+            }
+            // A successful import hands the fd to OpenGL, so it is not closed here.
+            return new long[] {semaphore.get(0), glSemaphore};
+        }
     }
 
     private static void check(int result, String what) {
