@@ -13,7 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(VulkanFeatureSets.class)
 public class VulkanFeatureSetsMixin {
 
-    @Inject(method = "optionalFeatureSets", at = @At("RETURN"))
+    // Order 900: before mods that replace the set at RETURN (Sulkan), which ends the method (issue #10).
+    @Inject(method = "optionalFeatureSets", order = 900, at = @At("RETURN"))
     private static void weiter$interop(CallbackInfoReturnable<Set<FeatureSet>> cir) {
         // Built here rather than in a static initialiser so Interop is not loaded while mixins are still being applied.
         Set<String> extensions = Interop.deviceExtensions();
