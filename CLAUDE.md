@@ -35,6 +35,11 @@ GitHub has no API for it: upload by hand in the repo's Settings, Social preview.
 
 ## Notes
 
+- No interop, no crash (2026-12-02, issue #10, RX 6800 XT, Sulkan 0.6.0): "Voxy stays off" was only a log line, Voxy's `initVoxyClient` still ran
+  without a GL context and crashed; the game then forces `preferredGraphicsBackend` to OpenGL on the next start. `VoxyClientMixin` skips
+  it, Voxy is unavailable then. Checked in dev with the extensions withheld (crash before, vanilla Vulkan after). Open: why the feature
+  set isn't enabled there (no `Enabling`/`not supported` line for it in the excerpt). Suspect: Sulkan's own feature sets; its public
+  source (mravatins/sulkanShaders) is older than 0.6.0 and has none. Needs the full log or a run without Sulkan.
 - Linux interop (2026-12-02, 1.1.0, PR #9 by v3rm1n0, merged): `InteropImpl` with `InteropWin32` / `InteropLinux` (opaque fds,
   `VK_KHR_external_*_fd`, `GL_EXT_*_fd`), picked by `os.name` in `Interop`. After a successful `glImport*FdEXT` GL owns the fd: never
   close it then. Tested by the contributor on NVIDIA + Wayland (Prism); AMD and X11 untested. Windows checked by us (dev, RD 8, no
