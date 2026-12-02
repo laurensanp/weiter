@@ -31,12 +31,16 @@ public final class Interop {
     }
 
     private static boolean isWindows() {
-        String os = System.getProperty("os.name").toLowerCase();
-        return os.contains("win");
+        return System.getProperty("os.name", "").toLowerCase().startsWith("windows");
     }
 
     private static boolean isLinux() {
-        return System.getProperty("os.name").toLowerCase().contains("linux");
+        return System.getProperty("os.name", "").toLowerCase().contains("linux");
+    }
+
+    /** This OS has an interop path at all (the driver may still lack it). */
+    public static boolean platformSupported() {
+        return IMPL != null;
     }
 
     /** The game's Vulkan device, or null on another backend. */
