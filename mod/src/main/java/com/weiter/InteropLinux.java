@@ -1,16 +1,23 @@
 package com.weiter;
 
+import com.weiter.mixin.VulkanGpuTextureAccessor;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
 import java.nio.IntBuffer;
 import java.util.Set;
 import org.lwjgl.PointerBuffer;
+import org.lwjgl.opengl.EXTMemoryObject;
+import org.lwjgl.opengl.EXTMemoryObjectFD;
+import org.lwjgl.opengl.GL45C;
 import org.lwjgl.opengl.GLCapabilities;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.linux.UNISTD;
 import org.lwjgl.util.vma.Vma;
 import org.lwjgl.util.vma.VmaAllocationCreateInfo;
+import org.lwjgl.util.vma.VmaAllocationInfo;
 import org.lwjgl.util.vma.VmaPoolCreateInfo;
 import org.lwjgl.vulkan.KHRExternalMemoryFd;
 import org.lwjgl.vulkan.KHRExternalSemaphoreFd;
@@ -18,6 +25,7 @@ import org.lwjgl.vulkan.VK11;
 import org.lwjgl.vulkan.VkExportMemoryAllocateInfo;
 import org.lwjgl.vulkan.VkExternalMemoryImageCreateInfo;
 import org.lwjgl.vulkan.VkImageCreateInfo;
+import org.lwjgl.vulkan.VkMemoryGetFdInfoKHR;
 
 /** {@link InteropImpl} over opaque file descriptors (EXT_memory_object_fd / EXT_semaphore_fd). */
 final class InteropLinux implements InteropImpl {
@@ -77,12 +85,60 @@ final class InteropLinux implements InteropImpl {
 
     @Override
     public Interop.SharedTexture createTexture(String label, int usage, GpuFormat format, int glFormat, int width, int height) {
-        throw new UnsupportedOperationException("Task 4/5");
+        int stale = GL45C.glGetError();
+        if (stale != 0) {
+            // An earlier call's error, not this import's (-Dweiter.glDebug=true names it).
+            Weiter.LOGGER.warn("WEITER: GL error {} left before importing {}", stale, label);
+        }
+        GpuTexture texture;
+        Interop.exportNext = true;
+        try {
+            texture = RenderSystem.getDevice().createTexture(label, usage, format, width, height, 1, 1);
+        } finally {
+            Interop.exportNext = false;
+        }
+        VulkanDevice device = Interop.device();
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            VmaAllocationInfo info = VmaAllocationInfo.calloc(stack);
+            Vma.vmaGetAllocationInfo(device.vma(), ((VulkanGpuTextureAccessor) texture).weiter$vmaAllocation(), info);
+            VkMemoryGetFdInfoKHR fdInfo = VkMemoryGetFdInfoKHR.calloc(stack).sType$Default()
+                .memory(info.deviceMemory()).handleType(HANDLE_OPAQUE_FD);
+            IntBuffer fd = stack.mallocInt(1);
+            check(KHRExternalMemoryFd.vkGetMemoryFdKHR(device.vkDevice(), fdInfo, fd), "memory fd");
+            // Dedicated allocation: the memory object is exactly this image, at offset 0.
+            long size = info.offset() + info.size();
+            int memory = EXTMemoryObject.glCreateMemoryObjectsEXT();
+            try {
+                EXTMemoryObject.glMemoryObjectParameterivEXT(memory, EXTMemoryObject.GL_DEDICATED_MEMORY_OBJECT_EXT,
+                    new int[] {GL45C.GL_TRUE});
+                EXTMemoryObjectFD.glImportMemoryFdEXT(memory, size, EXTMemoryObjectFD.GL_HANDLE_TYPE_OPAQUE_FD_EXT, fd.get(0));
+            } catch (Throwable t) {
+                closeHandle(fd.get(0));
+                throw t;
+            }
+            // A successful import hands the fd to OpenGL, so it is not closed here.
+            int glTexture = GL45C.glCreateTextures(GL45C.GL_TEXTURE_2D);
+            GL45C.glTextureParameteri(glTexture, EXTMemoryObject.GL_TEXTURE_TILING_EXT, EXTMemoryObject.GL_OPTIMAL_TILING_EXT);
+            EXTMemoryObject.glTextureStorageMem2DEXT(glTexture, 1, glFormat, width, height, memory, info.offset());
+            // AMD's driver may still be using the import after it returned (issue #3): wait until GL is done.
+            GL45C.glFinish();
+            int error = GL45C.glGetError();
+            if (error != 0) {
+                throw new IllegalStateException("WEITER: OpenGL could not import " + label + " (GL error " + error + ")");
+            }
+            return new Interop.SharedTexture(texture, RenderSystem.getDevice().createTextureView(texture), glTexture, memory);
+        }
     }
 
     @Override
     public long[] createSemaphore() {
-        throw new UnsupportedOperationException("Task 4/5");
+        throw new UnsupportedOperationException("semaphores over fds are not implemented yet");
+    }
+
+    private static void check(int result, String what) {
+        if (result != 0) {
+            throw new IllegalStateException("WEITER: Vulkan failed to export the " + what + " (" + result + ")");
+        }
     }
 
     /** Only for an fd that was never handed to OpenGL: a successful glImport*FdEXT takes ownership of the fd. */
